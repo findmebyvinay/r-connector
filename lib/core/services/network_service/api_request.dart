@@ -1,5 +1,7 @@
 // ignore_for_file: unused_field
 
+import 'dart:typed_data';
+
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
@@ -26,6 +28,14 @@ abstract class ApiRequest {
     required String endPoint,
     required ApiMethods apiMethods,
     Map<String, dynamic>? queryParams,
+    dynamic body,
+    Options? options,
+    String? errorMessage,
+  });
+  DownloadResponse downloadBytes({
+    required String endPoint,
+    required ApiMethods method,
+    Map<String,dynamic>? queryParams,
     dynamic body,
     Options? options,
     String? errorMessage,
@@ -212,5 +222,101 @@ class ApiRequestImpl implements ApiRequest {
       DebugLoggerService.log('Something went wrong', level: LogLevel.error);
       return Right(Failure(message: errorMessage ?? 'Something went wrong'));
     }
+  }
+  @override
+  DownloadResponse downloadBytes({
+    required String endPoint, 
+    required ApiMethods method, 
+    Map<String, dynamic>? queryParams, 
+    body, 
+    Options? options, 
+    String? errorMessage})async {
+    try {
+      final mergedOptions = (options ?? Options()).copyWith(
+        responseType: ResponseType.bytes,
+      );
+
+      final Response response = await _dispatch(
+        method: method,
+        endPoint: endPoint,
+        queryParams: queryParams,
+        body: body,
+        options: mergedOptions,
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final bytes = response.data as List<int>;
+        return Left(Uint8List.fromList(bytes));
+      }
+
+      final failure = await _handleErrorResponse(response, errorMessage);
+      return Right(failure);
+    } on DioException catch (e) {
+      final failure = await _handleDioException(e);
+      return Right(failure);
+    } catch (e) {
+      DebugLoggerService.log(
+        'Unexpected error while downloading bytes: $e',
+        level: LogLevel.error,
+      );
+      return Right(Failure(message: 'Unexpected error'));
+    }
+  }
+  Future<Response> _dispatch({
+    required ApiMethods method,
+    required String endPoint,
+    Map<String, dynamic>? queryParams,
+    dynamic body,
+    required Options options,
+  }) async {
+    final dio = apiManager.dio!;
+    switch (method) {
+      case ApiMethods.post:
+        return await dio.post(
+          endPoint,
+          data: body,
+          queryParameters: queryParams,
+          options: options,
+        );
+      case ApiMethods.get:
+        return await dio.get(
+          endPoint,
+          queryParameters: queryParams,
+          options: options,
+        );
+      case ApiMethods.put:
+        return await dio.put(
+          endPoint,
+          data: body,
+          queryParameters: queryParams,
+          options: options,
+        );
+      case ApiMethods.delete:
+        return await dio.delete(
+          endPoint,
+          data: body,
+          queryParameters: queryParams,
+          options: options,
+        );
+    }
+  }
+  Future<Failure> _handleErrorResponse(Response response, String? customMsg) async {
+    final decoded = await decodeHttpRequestResponse(response, message: customMsg ?? '');
+    return decoded.fold(
+      (_) => Failure(message: customMsg ?? 'Unknown error'),
+      (failure) => failure,
+    );
+  }
+
+  Future<Failure> _handleDioException(DioException e) async {
+    final result = await getResponse(
+      endPoint: e.requestOptions.path,
+      apiMethods: ApiMethods.values.firstWhere(
+        (m) => m.toString().split('.').last == e.requestOptions.method.toLowerCase(),
+        orElse: () => ApiMethods.get,
+      ),
+      errorMessage: e.message,
+    );
+    return result.fold((_) => Failure(message: e.message ?? 'Network error'), (f) => f);
   }
 }

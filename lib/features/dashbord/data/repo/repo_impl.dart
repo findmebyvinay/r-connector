@@ -8,11 +8,13 @@ import 'package:r_connector/core/services/get_it/service_locator.dart';
 import 'package:r_connector/core/services/network_service/api_request.dart';
 import 'package:r_connector/core/utils/debug_log_utils.dart';
 import 'package:r_connector/features/dashbord/domain/repo/repo.dart';
+import 'package:r_connector/features/dashbord/presentation/cubit/pdf_cubit.dart';
 
 @LazySingleton(as: DashboardRepo)
 class DashboardRepoImpl extends DashboardRepo {
   static const String _getFile = ':8081/user-list/view/1';
   static const String _postSign = ':8080/ds/sign';
+  static const String _getPdf=':8080/ds/temp/sign/view';
 
   @override
   FutureDynamicResponse getFile() async {
@@ -34,22 +36,28 @@ class DashboardRepoImpl extends DashboardRepo {
     required String stampRoText,
     required String password,
   }) async {
+ 
+    final  pdfState=getIt<PdfCubit>().state;
+    final rect= pdfState.data?.selectedRect;
+
+    final coordinates= rect?.toJson();
+    
     final data = {
       "certificateFileSource": certificateFileSource,
-      "certificatePath": "/home/sajak/ocr-ds/PROD/Rabin Karki.p12",
+      "certificatePath": "/home/yenya/ds/PROD/test2.p12",
       "certificatePassword": password,
-      "publicCertificateFileSource": publicCertificateFileSource,
-      "publicCertificatePath": "/home/sajak/ocr-ds/PROD/rabin.p7b",
-      "coordinates": {"x1": 400, "y1": 500, "x2": 300, "y2": 100},
+      "publicCertificateFileSource":publicCertificateFileSource,
+      "publicCertificatePath": "/home/yenya/ds/PROD/test2.p7b",
+      "coordinates": coordinates,
       "signPage": signPage,
       "lastPage": 0,
       "textOrStamp": stampRoText == StampOrText.stamp ? 1 : 0,
       "stampSource": stampSource,
-      "stampFilePath": "stampFilePath_7f353af702aa",
+      "stampFilePath": "/home/yenya/ds/stamp/stamp.png",
       "unsignedSource": unsignedSource,
       "unsignedFilePath": filePath,
       "qrImageSource": qrImageSource,
-      "qrImageFilePath": "qrImageFilePath_8b1cb3adb33a",
+      "qrImageFilePath": "/home/yenya/ds/stamp/stamp.png",
       "qrCoordinateX": 0,
       "qrCoordinateY": 0,
       "reasonOfSignature": "reasonOfSignature_ae701f055d25",
@@ -65,6 +73,8 @@ class DashboardRepoImpl extends DashboardRepo {
         "param5": "param5_b3b07a28f8a3",
       },
     };
+
+    DebugLoggerService.log('data for sign form :$data',level: LogLevel.info);
     return getIt<ApiRequest>().getResponse(
       endPoint: _postSign,
       apiMethods: ApiMethods.post,
@@ -73,42 +83,25 @@ class DashboardRepoImpl extends DashboardRepo {
   }
 
   @override
-  Future<Uint8List?> fetchPdfData({required String filePath}) async {
-    const url = 'http://192.168.150.12:8080/ds/temp/sign/view';
-    final dio = Dio();
+Future<Uint8List?> fetchPdfData({required String filePath}) async {
+    final result = await getIt<ApiRequest>().downloadBytes(
+      endPoint: _getPdf,
+      method: ApiMethods.post,
+      body: {"filePath": filePath},
+      options: Options(
+        headers: {'Content-Type': 'application/json'},
+      ),
+    );
 
-    try {
-      final response = await dio.post(
-        url,
-        data: {"filePath": filePath},
-        options: Options(
-          responseType: ResponseType.bytes, // 👈 Expect raw PDF bytes
-          headers: {'Content-Type': 'application/json'},
-        ),
-      );
-
-      if (response.statusCode == 200 && response.data != null) {
-        return Uint8List.fromList(response.data);
-      } else {
+    return result.fold(
+      (bytes) => bytes,               
+      (failure) {
         DebugLoggerService.log(
-          '❌ Failed to load PDF: ${response.statusCode}',
+          'Failed to load PDF: ${failure.message} (code: ${failure.statusCode})',
           level: LogLevel.error,
         );
-        DebugLoggerService.log(
-          'Response: ${response.data}',
-          level: LogLevel.error,
-        );
-        return null;
-      }
-    } on DioException catch (e) {
-      DebugLoggerService.log(
-        '⚠️ Dio error: ${e.response?.statusCode} → ${e.response?.data}',
-        level: LogLevel.error,
-      );
-      return null;
-    } catch (e) {
-      DebugLoggerService.log('⚠️ General error: $e', level: LogLevel.error);
-      return null;
-    }
+        return null;                  
+      },
+    );
   }
 }

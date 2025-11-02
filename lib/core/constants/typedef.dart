@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dartz/dartz.dart';
 
 import '../common/failure_state.dart';
@@ -8,7 +10,7 @@ typedef VoidCallbackWithValue<T> = void Function(T? value)?;
 
 typedef FutureDynamicResponse = Future<Either<dynamic, Failure>>;
 typedef DynamicResponse = Either<dynamic, Failure>;
-
+typedef  DownloadResponse= Future<Either<Uint8List,Failure>>;
 typedef FutureListMap = Future<List<Map<String, dynamic>>>;
 typedef ListMap = List<Map<String, dynamic>>;
 typedef FutureMap = Future<Map<String, dynamic>>;

@@ -47,17 +47,17 @@ extension GetItInjectableX on _i174.GetIt {
       () => sharedPrefsModule.prefs,
       preResolve: true,
     );
+    gh.lazySingleton<_i150.AppOpenCubit>(() => _i150.AppOpenCubit());
+    gh.lazySingleton<_i636.InternetCubit>(() => _i636.InternetCubit());
+    gh.lazySingleton<_i957.LanguageCubit>(() => _i957.LanguageCubit());
+    gh.lazySingleton<_i67.LocationCubit>(() => _i67.LocationCubit());
+    gh.lazySingleton<_i1027.ThemeCubit>(() => _i1027.ThemeCubit());
     gh.lazySingleton<_i892.NavigationService>(() => _i892.NavigationService());
     gh.lazySingleton<_i609.ApiManager>(() => _i609.ApiManager());
-    gh.lazySingleton<_i636.InternetCubit>(() => _i636.InternetCubit());
-    gh.lazySingleton<_i1027.ThemeCubit>(() => _i1027.ThemeCubit());
-    gh.lazySingleton<_i957.LanguageCubit>(() => _i957.LanguageCubit());
-    gh.lazySingleton<_i150.AppOpenCubit>(() => _i150.AppOpenCubit());
-    gh.lazySingleton<_i67.LocationCubit>(() => _i67.LocationCubit());
     gh.lazySingleton<_i1002.LoginBloc>(() => _i1002.LoginBloc());
+    gh.lazySingleton<_i438.FileCubit>(() => _i438.FileCubit());
     gh.lazySingleton<_i109.PdfCubit>(() => _i109.PdfCubit());
     gh.lazySingleton<_i211.SignCubit>(() => _i211.SignCubit());
-    gh.lazySingleton<_i438.FileCubit>(() => _i438.FileCubit());
     gh.lazySingleton<_i913.AuthRepo>(() => _i927.AuthRepoImpl());
     gh.lazySingleton<_i601.ApiRequest>(
       () => _i601.ApiRequestImpl(gh<_i609.ApiManager>()),

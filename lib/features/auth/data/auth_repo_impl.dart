@@ -17,7 +17,7 @@ class AuthRepoImpl extends AuthRepo {
     required String password,
   }) {
     final formData = {"username": email, "password": password};
-    return getIt<ApiRequest>().getResponse(
+  return getIt<ApiRequest>().getResponse(
       endPoint: _loginEndpoint,
       apiMethods: ApiMethods.post,
       body: FormData.fromMap(formData),

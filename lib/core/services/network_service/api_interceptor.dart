@@ -10,6 +10,7 @@ class ApiInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    // ignore: unused_local_variable
     String accessToken = getIt<SharedPrefData>().getAuthToken;
 
     // if (accessToken.isNotEmpty) {
