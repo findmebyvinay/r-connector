@@ -105,8 +105,12 @@ dependencies:
 
   # PDF Viewer
   flutter_pdfview: ^1.4.3
+  syncfusion_flutter_pdf: ^31.2.3
+  
 
- 
+ # pdf_render: ^1.4.12
+  
+  
 
   
 dev_dependencies:

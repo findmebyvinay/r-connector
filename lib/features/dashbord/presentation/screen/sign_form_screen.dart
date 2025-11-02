@@ -5,6 +5,7 @@ import 'package:r_connector/core/constants/app_constants.dart';
 import 'package:r_connector/core/constants/enum.dart';
 import 'package:r_connector/core/extension/widget_extensions.dart';
 import 'package:r_connector/core/services/get_it/service_locator.dart';
+import 'package:r_connector/core/utils/app_toast.dart';
 import 'package:r_connector/features/dashbord/presentation/cubit/pdf_cubit.dart';
 import 'package:r_connector/features/dashbord/presentation/cubit/sign_cubit.dart';
 import 'package:r_connector/widget/app_bar_widget.dart';
@@ -47,11 +48,6 @@ class _SignFormScreenState extends State<SignFormScreen> {
     SignPage.last,
     SignPage.odd,
   ];
-  final List<String> _fileCertificatType = [
-    FileCertificatType.CERT_BYTES,
-    FileCertificatType.CER_OFFLINE_PATH,
-    FileCertificatType.CER_ONLINE_PATH,
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -86,111 +82,6 @@ class _SignFormScreenState extends State<SignFormScreen> {
                   ).padBottom(bottom: 10.h);
                 },
               ),
-              ValueListenableBuilder(
-                valueListenable: certificateFileSource,
-                builder: (_, value, __) {
-                  return DropdownWidget<String>(
-                    showSearchBox: false,
-                    lable: 'File Source Certificate',
-                    selectedItem: value.isNotEmpty ? value : null,
-                    items: (filter, loadProps) => _fileCertificatType,
-                    validator: (v) {
-                      if ((v ?? '').isEmpty || v == null) {
-                        return 'Please select Value';
-                      } else {
-                        return null;
-                      }
-                    },
-                    onChanged: (value) {
-                      certificateFileSource.value = value ?? '';
-                    },
-                  ).padBottom(bottom: 10.h);
-                },
-              ),
-              ValueListenableBuilder(
-                valueListenable: qrImageSource,
-                builder: (_, value, __) {
-                  return DropdownWidget<String>(
-                    showSearchBox: false,
-                    lable: 'QR Image Source Certificate',
-                    selectedItem: value.isNotEmpty ? value : null,
-                    items: (filter, loadProps) => _fileCertificatType,
-                    validator: (v) {
-                      if ((v ?? '').isEmpty || v == null) {
-                        return 'Please select Value';
-                      } else {
-                        return null;
-                      }
-                    },
-                    onChanged: (value) {
-                      qrImageSource.value = value ?? '';
-                    },
-                  ).padBottom(bottom: 10.h);
-                },
-              ),
-              ValueListenableBuilder(
-                valueListenable: unsignedSource,
-                builder: (_, value, __) {
-                  return DropdownWidget<String>(
-                    showSearchBox: false,
-                    lable: 'Unsigned Source Certificate',
-                    selectedItem: value.isNotEmpty ? value : null,
-                    items: (filter, loadProps) => _fileCertificatType,
-                    validator: (v) {
-                      if ((v ?? '').isEmpty || v == null) {
-                        return 'Please select Value';
-                      } else {
-                        return null;
-                      }
-                    },
-                    onChanged: (value) {
-                      unsignedSource.value = value ?? '';
-                    },
-                  ).padBottom(bottom: 10.h);
-                },
-              ),
-              ValueListenableBuilder(
-                valueListenable: stampSource,
-                builder: (_, value, __) {
-                  return DropdownWidget<String>(
-                    showSearchBox: false,
-                    lable: 'Stamp Source Certificate',
-                    selectedItem: value.isNotEmpty ? value : null,
-                    items: (filter, loadProps) => _fileCertificatType,
-                    validator: (v) {
-                      if ((v ?? '').isEmpty || v == null) {
-                        return 'Please select Value';
-                      } else {
-                        return null;
-                      }
-                    },
-                    onChanged: (value) {
-                      stampSource.value = value ?? '';
-                    },
-                  ).padBottom(bottom: 10.h);
-                },
-              ),
-              ValueListenableBuilder(
-                valueListenable: publicCertificateFileSource,
-                builder: (_, value, __) {
-                  return DropdownWidget<String>(
-                    showSearchBox: false,
-                    lable: 'Public File Source Certificate',
-                    selectedItem: value.isNotEmpty ? value : null,
-                    items: (filter, loadProps) => _fileCertificatType,
-                    validator: (v) {
-                      if ((v ?? '').isEmpty || v == null) {
-                        return 'Please select Value';
-                      } else {
-                        return null;
-                      }
-                    },
-                    onChanged: (value) {
-                      publicCertificateFileSource.value = value ?? '';
-                    },
-                  ).padBottom(bottom: 10.h);
-                },
-              ),
 
               ValueListenableBuilder(
                 valueListenable: stampRoText,
@@ -208,7 +99,7 @@ class _SignFormScreenState extends State<SignFormScreen> {
                       }
                     },
                     onChanged: (value) {
-                      signPage.value = value ?? '';
+                      stampRoText.value = value ?? '';
                     },
                   ).padBottom(bottom: 10.h);
                 },
@@ -217,6 +108,7 @@ class _SignFormScreenState extends State<SignFormScreen> {
                 labelText: 'Certificate Password',
                 hintText: 'Enter Password',
                 controller: _password,
+                isPassword: true,
                 validator: (value) {
                   if ((value ?? '').isEmpty || value == null) {
                     return 'Please enter password';
@@ -226,32 +118,44 @@ class _SignFormScreenState extends State<SignFormScreen> {
                 },
                 keyboardType: TextInputType.text,
               ).padBottom(),
-              BlocBuilder<SignCubit, AbsNormalState>(
-                builder: (context, state) {
-                  return ButtonWidget(
-                    isLoading: state.absNormalStatus == AbsNormalStatus.LOADING,
-                    onTap: () {
-                      if (_formKey.currentState!.validate()) {
-                        final filePath =
-                            getIt<PdfCubit>().state.data?.fileName ?? '';
-                        getIt<SignCubit>().signPost(
-                          filePath: filePath,
-                          signPage: signPage.value,
-                          certificateFileSource: certificateFileSource.value,
-                          stampSource: stampSource.value,
-                          qrImageSource: qrImageSource.value,
-                          unsignedSource: unsignedSource.value,
-                          publicCertificateFileSource:
-                              publicCertificateFileSource.value,
-                          stampRoText: stampRoText.value,
-                          password: _password.text.trim(),
-                        );
-                      }
-                    },
-                    lable: 'Sign',
-                    horizontal: 0.w,
-                  );
+              BlocListener<SignCubit, AbsNormalState>(
+                listener: (context, state) {
+                  if(state.absNormalStatus==AbsNormalStatus.SUCCESS){
+                    AppToasts.showToast(message: state.data ?? 'Signed Successfully',toastType: ToastType.SUCCESS);
+                  }
+                  else if(state.absNormalStatus==AbsNormalStatus.ERROR){
+                    AppToasts.showToast(message: state.failure?.message ?? 'Sign Failed',toastType: ToastType.ERROR);
+                  }
                 },
+                child: BlocBuilder<SignCubit, AbsNormalState>(
+                  builder: (context, state) {
+                    return ButtonWidget(
+                      isLoading:
+                          state.absNormalStatus == AbsNormalStatus.LOADING,
+                      onTap: () {
+                        if (_formKey.currentState!.validate()) {
+                          final filePath =
+                              getIt<PdfCubit>().state.data?.fileName ?? '';
+                          getIt<SignCubit>().signPost(
+                            filePath: filePath,
+                            signPage: signPage.value,
+                            certificateFileSource: certificateFileSource.value,
+                            stampSource: stampSource.value,
+                            qrImageSource: qrImageSource.value,
+                            unsignedSource: unsignedSource.value,
+                            publicCertificateFileSource:
+                                publicCertificateFileSource.value,
+                            stampRoText: stampRoText.value,
+                            password: _password.text.trim(),
+                          );
+
+                        }
+                      },
+                      lable: 'Sign',
+                      horizontal: 0.w,
+                    );
+                  },
+                ),
               ),
             ],
           ).padAll(),
