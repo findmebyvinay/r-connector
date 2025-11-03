@@ -10,3 +10,16 @@ final class LoginSubmitEvent extends LoginEvent {
 }
 
 final class LoginResetEvent extends LoginEvent {}
+
+
+final class CheckBiometricAvailabilityEvent extends LoginEvent{
+
+}
+
+final class AttemptBiometricSuppotEvent extends LoginEvent{
+
+}
+
+final class EnableBiometricSupportEvent extends LoginEvent{
+  
+}

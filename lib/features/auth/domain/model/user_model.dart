@@ -9,18 +9,18 @@ import 'dart:convert';
 //     }
 
 class UserModel {
-  final String groupId;
-  final String userId;
-  final String username;
-  final int loginStatus;
-  final String token;
+  final String? groupId;
+  final String? userId;
+  final String? username;
+  final int? loginStatus;
+  final String? token;
 
   UserModel({
-    required this.groupId,
-    required this.userId,
-    required this.username,
-    required this.loginStatus,
-    required this.token,
+     this.groupId,
+     this.userId,
+     this.username,
+     this.loginStatus,
+     this.token,
   });
 
   factory UserModel.fromMap(Map<String, dynamic> map) {

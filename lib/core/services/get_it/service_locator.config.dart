@@ -27,6 +27,7 @@ import '../../bloc/internet_cubit.dart' as _i636;
 import '../../bloc/language_cubit.dart' as _i957;
 import '../../bloc/location_cubit.dart' as _i67;
 import '../../bloc/theme_cubit.dart' as _i1027;
+import '../bio_metric/biometric_serivce.dart' as _i405;
 import '../local_storage/shared_pref_data.dart' as _i324;
 import '../local_storage/shared_pref_data_impl.dart' as _i566;
 import '../local_storage/shared_pref_module.dart' as _i421;
@@ -52,6 +53,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i957.LanguageCubit>(() => _i957.LanguageCubit());
     gh.lazySingleton<_i67.LocationCubit>(() => _i67.LocationCubit());
     gh.lazySingleton<_i1027.ThemeCubit>(() => _i1027.ThemeCubit());
+    gh.lazySingleton<_i405.BiometricSerivce>(() => _i405.BiometricSerivce());
     gh.lazySingleton<_i892.NavigationService>(() => _i892.NavigationService());
     gh.lazySingleton<_i609.ApiManager>(() => _i609.ApiManager());
     gh.lazySingleton<_i1002.LoginBloc>(() => _i1002.LoginBloc());

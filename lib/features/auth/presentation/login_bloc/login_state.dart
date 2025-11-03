@@ -27,3 +27,17 @@ final class LoginStateImpl extends LoginState {
 final class LoginInitial extends LoginState {
   LoginInitial() : super(loginState: AbsNormalInitialState());
 }
+
+
+final class BiometricAvailableState extends LoginState{
+  final bool available;
+  const BiometricAvailableState({required this.available,required super.loginState});
+  @override
+  List<Object?> get props=>[available,loginState];
+}
+
+final class BiometricSetupPromptState extends LoginState{
+  const BiometricSetupPromptState({required super.loginState});
+  @override
+  List<Object?> get props=>[loginState];
+}

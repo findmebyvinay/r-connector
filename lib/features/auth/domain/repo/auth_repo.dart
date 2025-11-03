@@ -5,4 +5,11 @@ abstract class AuthRepo {
     required String email,
     required String password,
   });
+
+  FutureBool canUseBiometric(
+
+  );
+
+  FutureBool tryBiometricLogin();
+  FutureVoid enableBiometricAfterLogin();
 }
